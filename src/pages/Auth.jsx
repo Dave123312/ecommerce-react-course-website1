@@ -1,14 +1,15 @@
 import { useState } from "react"
 import { useForm } from "react-hook-form";
-import { useContext } from "react";
-import { AuthContext } from "../context/AuthContext.jsx";
+import {  useAuth } from "../context/AuthContext.jsx";
 import { useNavigate } from "react-router-dom";
 
 export default function Auth() {
     const [mode, setMode] = useState("signup"); // this state will toggle between signup and login modes
     const[error, setError] = useState(null); // this state will hold any error messages from the authentication process
-    const { signUp, user, logout, login } = useContext(AuthContext);
+    const { signUp, login } = useAuth(); // we will implement this custom hook to access authentication functions from the context
     const navigate = useNavigate();
+
+
     const { register,
             handleSubmit, 
             formState: { errors },
@@ -26,17 +27,13 @@ export default function Auth() {
                 if (result.success) {
                     navigate("/"); // redirect to home page on successful authentication
                 } else {
-                    setError(result.message);
+                    setError(result.error);
                 }
             }
     return(
         <div className="page">
             <div className="container">
                 <div className="auth-container">
-                    {user && <p className="success-message">Welcome, {user.email}!</p>}
-                    <button onClick={() => logout()}>
-                        Logout
-                    </button>
                     <h1 className="page-title">
                         {mode === "signup" ? "Sign Up" : "Login"}
                     </h1>
